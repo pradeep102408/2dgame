@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Molten-Slag Bellows</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="foundry-viewport">
+    <div class="canvas-frame">
+      <canvas id="gameCanvas" width="1280" height="720" aria-label="Molten-Slag Bellows 2D Game Canvas">
+        Your browser does not support HTML5 Canvas.
+      </canvas>
+
+      <!-- Main Menu Overlay (displayed on TITLE state over live molten foundry canvas) -->
+      <section id="mainMenu" class="menu-overlay" aria-label="Main Menu">
+        <div class="menu-backdrop-vignette"></div>
+
+        <!-- Primary Main Menu View -->
+        <div id="menuHome" class="menu-panel menu-home">
+          <div class="rivet rivet-tl"></div>
+          <div class="rivet rivet-tr"></div>
+          <div class="rivet rivet-bl"></div>
+          <div class="rivet rivet-br"></div>
+
+          <p class="foundry-overline">BLAST FURNACE NO. 04 // INDUSTRIAL SMELTER</p>
+          <h1 class="game-title" data-text="MOLTEN-SLAG BELLOWS">MOLTEN-SLAG BELLOWS</h1>
+          <p class="game-subtitle">
+            Stoke the crucible, shatter cooling slag crusts, and vent volatile furnace fumes.
+          </p>
+
+          <div class="menu-status-strip">
+            <span id="menuLevelBadge" class="status-chip">SHIFT 01: CRUCIBLE IGNITION</span>
+            <span id="menuBestBadge" class="status-chip status-chip-gold">BEST SCORE: 0</span>
+          </div>
+
+          <nav class="menu-buttons" aria-label="Main Menu Navigation">
+            <button id="btnPlay" class="foundry-btn foundry-btn-primary" type="button">
+              <span class="btn-ember-bar"></span>
+              <span class="btn-label">PLAY</span>
+              <span class="btn-hint">IGNITE BELLOWS</span>
+            </button>
+
+            <button id="btnLevels" class="foundry-btn" type="button">
+              <span class="btn-ember-bar"></span>
+              <span class="btn-label">LEVEL SELECTION</span>
+              <span class="btn-hint">4 SMELTER SHIFTS</span>
+            </button>
+
+            <button id="btnHowToPlay" class="foundry-btn" type="button">
+              <span class="btn-ember-bar"></span>
+              <span class="btn-label">HOW TO PLAY</span>
+              <span class="btn-hint">CONTROLS &amp; HAZARDS</span>
+            </button>
+
+            <button id="btnSettings" class="foundry-btn" type="button">
+              <span class="btn-ember-bar"></span>
+              <span class="btn-label">SETTINGS</span>
+              <span class="btn-hint">AUDIO &amp; FOUNDRY FX</span>
+            </button>
+          </nav>
+
+          <p class="menu-footer-note">PRESS [SPACE] OR [ENTER] TO PLAY &nbsp;|&nbsp; [M] TOGGLE AUDIO</p>
+        </div>
+
+        <!-- Level Selection Sub-Panel -->
+        <div id="panelLevels" class="menu-panel menu-subpanel is-hidden" aria-hidden="true">
+          <div class="rivet rivet-tl"></div>
+          <div class="rivet rivet-tr"></div>
+          <div class="rivet rivet-bl"></div>
+          <div class="rivet rivet-br"></div>
+
+          <div class="subpanel-header">
+            <div>
+              <p class="foundry-overline">SELECT DEPLOYMENT</p>
+              <h2 class="subpanel-title">LEVEL SELECTION</h2>
+            </div>
+            <button class="foundry-btn-small btn-back" type="button" data-back>BACK</button>
+          </div>
+
+          <div id="levelGrid" class="level-grid"></div>
+        </div>
+
+        <!-- How to Play Sub-Panel -->
+        <div id="panelHowToPlay" class="menu-panel menu-subpanel is-hidden" aria-hidden="true">
+          <div class="rivet rivet-tl"></div>
+          <div class="rivet rivet-tr"></div>
+          <div class="rivet rivet-bl"></div>
+          <div class="rivet rivet-br"></div>
+
+          <div class="subpanel-header">
+            <div>
+              <p class="foundry-overline">OPERATOR MANUAL</p>
+              <h2 class="subpanel-title">HOW TO PLAY</h2>
+            </div>
+            <button class="foundry-btn-small btn-back" type="button" data-back>BACK</button>
+          </div>
+
+          <div class="guide-grid">
+            <div class="guide-card">
+              <h3>CONTROLS</h3>
+              <ul class="guide-list">
+                <li><strong>Mouse / W-S / ↑-↓</strong> — Aim the brass tuyere nozzle</li>
+                <li><strong>Space / Left Click</strong> — Pump Air Blast (high pressure triggers Super-Gust)</li>
+                <li><strong>Shift / E / Right Click</strong> — Steam Vent (cools boiler &amp; purges gas)</li>
+                <li><strong>P / Esc</strong> — Pause shift &nbsp;|&nbsp; <strong>M</strong> — Mute audio</li>
+              </ul>
+            </div>
+
+            <div class="guide-card">
+              <h3>CRUCIBLE TARGETS</h3>
+              <ul class="guide-list">
+                <li><span class="tag tag-slag">SLAG CRUST</span> Blast to shatter before it jams the grate.</li>
+                <li><span class="tag tag-clinker">IRON CLINKER</span> Heavy armor; needs 2 hits or 1 Super-Gust.</li>
+                <li><span class="tag tag-ore">PURE ORE</span> Blast to refine (+300 pts &amp; +5% Integrity).</li>
+                <li><span class="tag tag-gas">VOLATILE GAS</span> Never fire-blast! Neutralize with Steam Vent.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="guide-tip">
+            <strong>FORGE MULTIPLIER:</strong> Keep Crucible Heat inside the green <strong>40%–80% Forge Zone</strong> for a <strong>2× score bonus</strong>. Don't let it freeze or overpressure!
+          </div>
+        </div>
+
+        <!-- Settings Sub-Panel -->
+        <div id="panelSettings" class="menu-panel menu-subpanel is-hidden" aria-hidden="true">
+          <div class="rivet rivet-tl"></div>
+          <div class="rivet rivet-tr"></div>
+          <div class="rivet rivet-bl"></div>
+          <div class="rivet rivet-br"></div>
+
+          <div class="subpanel-header">
+            <div>
+              <p class="foundry-overline">FOUNDRY CALIBRATION</p>
+              <h2 class="subpanel-title">SETTINGS</h2>
+            </div>
+            <button class="foundry-btn-small btn-back" type="button" data-back>BACK</button>
+          </div>
+
+          <div class="settings-list">
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">Sound Effects (SFX)</div>
+                <div class="setting-desc">Synthesized bellows blasts, steam vents &amp; slag impacts</div>
+              </div>
+              <button id="toggleSfx" class="foundry-toggle is-on" type="button">ON</button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">Master Volume</div>
+                <div class="setting-desc">Output level for all foundry audio</div>
+              </div>
+              <div class="volume-control">
+                <input id="rangeVolume" type="range" min="0" max="100" value="85" />
+                <span id="volumeValue" class="volume-val">85%</span>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">Screen Shake</div>
+                <div class="setting-desc">Camera recoil on Super-Gusts &amp; grate impacts</div>
+              </div>
+              <button id="toggleShake" class="foundry-toggle is-on" type="button">ON</button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">Molten Lava Intensity</div>
+                <div class="setting-desc">Extra bubbling magma &amp; rising foundry embers</div>
+              </div>
+              <button id="toggleLavaFx" class="foundry-toggle is-on" type="button">INTENSE</button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">Best Score Record</div>
+                <div id="settingsBestText" class="setting-desc">Current high score: 0</div>
+              </div>
+              <button id="btnResetScore" class="foundry-btn-small foundry-btn-danger" type="button">RESET</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

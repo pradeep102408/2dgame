@@ -1,0 +1,579 @@
+:root {
+  --bg-void: #090808;
+  --bg-iron: #141213;
+  --panel-iron: rgba(18, 14, 14, 0.9);
+  --border-steel: #3a302c;
+  --border-iron-light: #604c43;
+  --glow-slag: rgba(255, 102, 24, 0.28);
+  --molten-gold: #ffd479;
+  --molten-orange: #ff7b1c;
+  --molten-red: #d93814;
+  --text-ash: #cfc4ba;
+  --text-muted: #988a7f;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 65%, rgba(196, 62, 12, 0.2) 0%, rgba(16, 12, 12, 0.96) 58%, #070606 100%);
+  color: var(--text-ash);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.foundry-viewport {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.canvas-frame {
+  position: relative;
+  width: min(1280px, 100%, calc((100vh - 32px) * (16 / 9)));
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  background: var(--bg-iron);
+  border: 2px solid var(--border-steel);
+  border-radius: 8px;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.88),
+    0 0 56px var(--glow-slag),
+    inset 0 0 0 1px rgba(255, 154, 72, 0.1);
+  overflow: hidden;
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+/* ---------------------------------------------------------------------------
+   Main Menu Overlay (scaled proportionally inside 16:9 canvas frame via cqw)
+   --------------------------------------------------------------------------- */
+.menu-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5cqw 3cqw;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.menu-overlay.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.menu-backdrop-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(20, 12, 10, 0.28) 0%, rgba(8, 6, 6, 0.72) 100%);
+  pointer-events: none;
+}
+
+.menu-panel {
+  position: relative;
+  z-index: 2;
+  width: 56cqw;
+  padding: 2.4cqw 2.9cqw 2cqw;
+  background:
+    linear-gradient(175deg, rgba(28, 22, 21, 0.94) 0%, rgba(15, 12, 12, 0.94) 100%);
+  border: 2px solid var(--border-iron-light);
+  border-radius: 0.75cqw;
+  box-shadow:
+    0 1.6cqw 4cqw rgba(0, 0, 0, 0.85),
+    0 0 2.8cqw rgba(255, 94, 20, 0.22),
+    inset 0 1px 0 rgba(255, 200, 140, 0.12);
+  text-align: center;
+  backdrop-filter: blur(4px);
+}
+
+.menu-subpanel {
+  width: 68cqw;
+  padding: 2.1cqw 2.6cqw;
+  text-align: left;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+/* Riveted Industrial Corners */
+.rivet {
+  position: absolute;
+  width: 0.65cqw;
+  height: 0.65cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #a88f80, #463832);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+.rivet-tl { top: 0.9cqw; left: 0.9cqw; }
+.rivet-tr { top: 0.9cqw; right: 0.9cqw; }
+.rivet-bl { bottom: 0.9cqw; left: 0.9cqw; }
+.rivet-br { bottom: 0.9cqw; right: 0.9cqw; }
+
+.foundry-overline {
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 0.95cqw;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #e69147;
+  margin-bottom: 0.45cqw;
+}
+
+/* Glowing Molten Game Title */
+.game-title {
+  position: relative;
+  font-family: "Impact", "Arial Black", "Segoe UI Black", sans-serif;
+  font-size: 4.3cqw;
+  line-height: 1.04;
+  letter-spacing: 0.04em;
+  background: linear-gradient(180deg, #fff8dc 0%, #ffb84d 45%, #ff5e1a 88%, #b82908 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0.25cqw 0.2cqw rgba(0, 0, 0, 0.95));
+  animation: moltenTitleGlow 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes moltenTitleGlow {
+  0% {
+    filter:
+      drop-shadow(0 0.22cqw 0.15cqw rgba(0, 0, 0, 0.95))
+      drop-shadow(0 0 0.8cqw rgba(255, 118, 28, 0.55))
+      drop-shadow(0 0 1.8cqw rgba(255, 64, 12, 0.35));
+  }
+  100% {
+    filter:
+      drop-shadow(0 0.22cqw 0.15cqw rgba(0, 0, 0, 0.95))
+      drop-shadow(0 0 1.3cqw rgba(255, 168, 56, 0.85))
+      drop-shadow(0 0 2.8cqw rgba(255, 84, 16, 0.6));
+  }
+}
+
+.game-subtitle {
+  margin-top: 0.45cqw;
+  font-size: 1.18cqw;
+  color: var(--text-ash);
+}
+
+.menu-status-strip {
+  display: flex;
+  justify-content: center;
+  gap: 0.9cqw;
+  margin: 1.1cqw 0 1.35cqw;
+  flex-wrap: wrap;
+}
+
+.status-chip {
+  font-family: "Consolas", monospace;
+  font-size: 0.9cqw;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 0.32cqw 0.85cqw;
+  border-radius: 0.35cqw;
+  background: rgba(38, 29, 26, 0.92);
+  border: 1px solid #59463e;
+  color: #e2d4c8;
+}
+
+.status-chip-gold {
+  border-color: rgba(255, 190, 82, 0.5);
+  color: var(--molten-gold);
+}
+
+/* Menu Navigation Buttons */
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.78cqw;
+  max-width: 34cqw;
+  margin: 0 auto;
+}
+
+.foundry-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.92cqw 1.35cqw 0.92cqw 1.65cqw;
+  border: 1.5px solid #5a473f;
+  border-radius: 0.5cqw;
+  background: linear-gradient(180deg, #2a2220 0%, #191414 100%);
+  color: #f3e8dd;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.foundry-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 168, 76, 0.14) 50%, transparent 80%);
+  transform: translateX(-110%);
+  transition: transform 0.45s ease;
+}
+
+.foundry-btn:hover::after,
+.foundry-btn:focus-visible::after {
+  transform: translateX(110%);
+}
+
+.btn-ember-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0.38cqw;
+  background: linear-gradient(180deg, #ffb142, #c83a0b);
+  transition: width 0.16s ease;
+}
+
+.foundry-btn:hover,
+.foundry-btn:focus-visible {
+  outline: none;
+  transform: translateY(-1px);
+  border-color: #ff9c42;
+  background: linear-gradient(180deg, #372a26 0%, #221917 100%);
+  box-shadow: 0 0.4cqw 1.2cqw rgba(255, 102, 24, 0.32);
+}
+
+.foundry-btn:hover .btn-ember-bar,
+.foundry-btn:focus-visible .btn-ember-bar {
+  width: 0.6cqw;
+}
+
+.foundry-btn:active {
+  transform: translateY(1px);
+}
+
+.foundry-btn-primary {
+  border-color: #ff9b42;
+  background: linear-gradient(180deg, #e56a17 0%, #9b2908 100%);
+  box-shadow: 0 0 1.4cqw rgba(255, 108, 24, 0.42);
+}
+
+.foundry-btn-primary .btn-ember-bar {
+  background: linear-gradient(180deg, #fff2b2, #ffae38);
+}
+
+.foundry-btn-primary:hover,
+.foundry-btn-primary:focus-visible {
+  background: linear-gradient(180deg, #ff8126 0%, #b8320b 100%);
+  border-color: #ffe094;
+  box-shadow: 0 0 2cqw rgba(255, 134, 36, 0.68);
+}
+
+.btn-label {
+  font-size: 1.38cqw;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.btn-hint {
+  font-family: "Consolas", monospace;
+  font-size: 0.85cqw;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(255, 224, 186, 0.78);
+}
+
+.menu-footer-note {
+  margin-top: 1.25cqw;
+  font-family: "Consolas", monospace;
+  font-size: 0.85cqw;
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------------------
+   Sub-Panels (Level Selection, How to Play, Settings)
+   --------------------------------------------------------------------------- */
+.subpanel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 1cqw;
+  margin-bottom: 1.2cqw;
+  border-bottom: 1.5px solid #3f332e;
+}
+
+.subpanel-title {
+  font-family: "Impact", "Arial Black", sans-serif;
+  font-size: 2.35cqw;
+  letter-spacing: 0.05em;
+  color: #ffd38c;
+  text-shadow: 0 0 1cqw rgba(255, 110, 28, 0.45);
+}
+
+.foundry-btn-small {
+  padding: 0.55cqw 1.15cqw;
+  border: 1.5px solid #634f46;
+  border-radius: 0.4cqw;
+  background: linear-gradient(180deg, #2d2422 0%, #1b1615 100%);
+  color: #f4e6d8;
+  font-family: "Consolas", monospace;
+  font-size: 0.95cqw;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+
+.foundry-btn-small:hover,
+.foundry-btn-small:focus-visible {
+  outline: none;
+  border-color: #ff9d47;
+  background: linear-gradient(180deg, #3c2e2a 0%, #241b19 100%);
+  transform: translateY(-1px);
+}
+
+.foundry-btn-danger {
+  border-color: #7c352c;
+  color: #ff9c8f;
+}
+
+.foundry-btn-danger:hover {
+  border-color: #ff5b47;
+  background: linear-gradient(180deg, #4b201b 0%, #2b1310 100%);
+}
+
+/* Level Selection Cards */
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.05cqw;
+}
+
+.level-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.15cqw 1.25cqw;
+  border-radius: 0.55cqw;
+  background: rgba(27, 21, 20, 0.94);
+  border: 1.5px solid #493a34;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+}
+
+.level-card:hover {
+  border-color: #e8893c;
+  transform: translateY(-1px);
+}
+
+.level-card.is-selected {
+  border-color: #ffb142;
+  box-shadow: 0 0 1.3cqw rgba(255, 145, 42, 0.28);
+  background: linear-gradient(180deg, rgba(46, 30, 22, 0.96) 0%, rgba(24, 18, 17, 0.96) 100%);
+}
+
+.level-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.45cqw;
+}
+
+.level-code {
+  font-family: "Consolas", monospace;
+  font-size: 0.86cqw;
+  font-weight: 700;
+  color: #f09c4d;
+}
+
+.level-diff {
+  font-family: "Consolas", monospace;
+  font-size: 0.8cqw;
+  font-weight: 700;
+  padding: 0.16cqw 0.55cqw;
+  border-radius: 0.25cqw;
+  background: rgba(255, 128, 36, 0.15);
+  border: 1px solid rgba(255, 140, 48, 0.4);
+  color: #ffd089;
+}
+
+.level-name {
+  font-size: 1.32cqw;
+  font-weight: 800;
+  color: #fff2df;
+  margin-bottom: 0.35cqw;
+}
+
+.level-desc {
+  font-size: 0.98cqw;
+  line-height: 1.35;
+  color: #bdb0a5;
+  margin-bottom: 0.85cqw;
+}
+
+.level-actions {
+  display: flex;
+  gap: 0.6cqw;
+}
+
+.level-actions .foundry-btn-small {
+  flex: 1;
+  text-align: center;
+}
+
+.btn-deploy {
+  background: linear-gradient(180deg, #df6616 0%, #992908 100%);
+  border-color: #ffa24c;
+  color: #fff8ee;
+}
+
+.btn-deploy:hover {
+  background: linear-gradient(180deg, #f77822 0%, #b5320c 100%);
+}
+
+/* How to Play Guide */
+.guide-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.1cqw;
+}
+
+.guide-card {
+  padding: 1.15cqw 1.25cqw;
+  border-radius: 0.55cqw;
+  background: rgba(26, 20, 19, 0.92);
+  border: 1.5px solid #453732;
+}
+
+.guide-card h3 {
+  font-family: "Consolas", monospace;
+  font-size: 1.05cqw;
+  letter-spacing: 0.08em;
+  color: #ffb142;
+  margin-bottom: 0.65cqw;
+}
+
+.guide-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55cqw;
+  font-size: 0.98cqw;
+  line-height: 1.35;
+  color: #d6cac0;
+}
+
+.tag {
+  display: inline-block;
+  font-family: "Consolas", monospace;
+  font-size: 0.78cqw;
+  font-weight: 700;
+  padding: 0.12cqw 0.45cqw;
+  border-radius: 0.25cqw;
+  margin-right: 0.35cqw;
+}
+
+.tag-slag { background: #3b2720; color: #ff9a44; border: 1px solid #ff6d1f; }
+.tag-clinker { background: #353032; color: #dcd2cf; border: 1px solid #918380; }
+.tag-ore { background: #3d3316; color: #ffe066; border: 1px solid #ffd54f; }
+.tag-gas { background: #223516; color: #b8ff48; border: 1px solid #7cd938; }
+
+.guide-tip {
+  margin-top: 1cqw;
+  padding: 0.85cqw 1.15cqw;
+  border-radius: 0.45cqw;
+  background: rgba(34, 48, 36, 0.45);
+  border: 1px solid rgba(123, 237, 159, 0.35);
+  font-size: 1cqw;
+  color: #d6f5e0;
+}
+
+/* Settings Controls */
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.78cqw;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2cqw;
+  padding: 0.88cqw 1.15cqw;
+  border-radius: 0.5cqw;
+  background: rgba(26, 20, 19, 0.92);
+  border: 1.5px solid #443631;
+}
+
+.setting-name {
+  font-size: 1.12cqw;
+  font-weight: 700;
+  color: #f3e7da;
+}
+
+.setting-desc {
+  font-size: 0.9cqw;
+  color: var(--text-muted);
+  margin-top: 0.15cqw;
+}
+
+.foundry-toggle {
+  min-width: 6.8cqw;
+  padding: 0.48cqw 0.9cqw;
+  border-radius: 0.35cqw;
+  border: 1.5px solid #594740;
+  background: #231c1b;
+  color: #b5a79c;
+  font-family: "Consolas", monospace;
+  font-size: 0.95cqw;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.foundry-toggle.is-on {
+  border-color: #ffa242;
+  background: linear-gradient(180deg, #b84b14 0%, #7d2508 100%);
+  color: #fff6e6;
+  box-shadow: 0 0 0.8cqw rgba(255, 118, 28, 0.35);
+}
+
+.volume-control {
+  display: flex;
+  align-items: center;
+  gap: 0.75cqw;
+}
+
+.volume-control input[type="range"] {
+  width: 12cqw;
+  accent-color: #ff8c2c;
+  cursor: pointer;
+}
+
+.volume-val {
+  min-width: 3.4cqw;
+  text-align: right;
+  font-family: "Consolas", monospace;
+  font-size: 0.98cqw;
+  font-weight: 700;
+  color: #ffd38c;
+}
